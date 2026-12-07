@@ -10,6 +10,8 @@ android {
 
 
 dependencies {
+    testImplementation libs.junit
+
     implementation libs.kotlin.immutable
 
     implementation platform(libs.compose.bom)
