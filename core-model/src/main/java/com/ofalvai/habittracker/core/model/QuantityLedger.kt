@@ -5,12 +5,13 @@ package com.ofalvai.habittracker.core.model
  * be in durable application order, not wall-clock order (clocks can change).
  * No database or UI side effects.
  */
-data class StoredQuantityDelta(val id: String, val delta: Long)
+data class StoredQuantityDelta(val id: String, val delta: Long, val sequence: Long)
 
 fun replayQuantityLedger(goal: QuantityGoal, entries: List<StoredQuantityDelta>): QuantityProgress {
     val seen = mutableSetOf<String>()
     var progress = QuantityProgress(goal)
-    for (entry in entries) {
+    for ((index, entry) in entries.withIndex()) {
+        require(entry.sequence == index.toLong() + 1L) { "Invalid ledger sequence" }
         require(entry.id.isNotBlank() && seen.add(entry.id)) { "Invalid or duplicate entry ID" }
         progress = progress.applyDelta(entry.delta)
     }

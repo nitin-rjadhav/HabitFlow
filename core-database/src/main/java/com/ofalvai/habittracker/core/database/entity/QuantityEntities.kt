@@ -50,12 +50,13 @@ data class QuantityDayEntity(
     tableName = "QuantityProgressEntry",
     foreignKeys = [ForeignKey(entity = QuantityDayEntity::class,
         parentColumns = ["id"], childColumns = ["day_id"], onDelete = ForeignKey.CASCADE)],
-    indices = [Index("day_id")]
+    indices = [Index(value = ["day_id", "sequence"], unique = true)]
 )
 data class QuantityProgressEntryEntity(
     @PrimaryKey val id: String,
     val day_id: Long,
     val delta: Long,
+    val sequence: Long,
     val recorded_at: Long,
     val source: String
 )
