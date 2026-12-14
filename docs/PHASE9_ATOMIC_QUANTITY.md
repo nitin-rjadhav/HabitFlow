@@ -1,0 +1,5 @@
+# Phase 9 — staged atomic quantity coordinator
+
+Depends on PR #51. No database registration or runtime activation. The coordinator uses one Room withTransaction for day creation, frozen goal/zone validation, durable ledger replay, receipt matching, progress entry, and owned Action projection. Receipt comparison uses millisecond precision, including command and correction amount. No-op Complete retains a receipt; replay writes nothing. Any constraint/ownership failure must roll back. The preflight rejects unexpected legacy Actions, missing or duplicate projections, invalid ledger order and suppressed days rather than silently repairing history.
+
+Remaining: compile and test against a registered candidate Room database, instrument transaction rollback/retry/concurrency, define explicit suppression reconciliation and entry-specific correction policy, audit all legacy completion writers and stats/date grouping, generate Room v8/v9 schema evidence and ZIP v2 compatibility. No v9 activation before those gates. The core-database dependency on core-model is local and introduces no external services. No health permissions.
