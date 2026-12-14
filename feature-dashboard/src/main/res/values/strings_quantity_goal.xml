@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quantity_goal_heading">Daily quantity goal</string>
+    <string name="quantity_goal_help">Set the daily target and the amount added with one tap.</string>
+    <string name="quantity_target">Daily target</string>
+    <string name="quantity_increment">Amount per tap</string>
+    <string name="quantity_unit">Unit (e.g. reps, glasses, ml)</string>
+    <string name="quantity_error_amount">Enter a positive number.</string>
+    <string name="quantity_error_precision">Use the supported decimal precision.</string>
+    <string name="quantity_error_range">Amount is too large.</string>
+    <string name="quantity_error_unit">Enter a unit.</string>
+    <string name="quantity_error_unit_length">Use a unit of up to 40 characters without control characters.</string>
+</resources>
