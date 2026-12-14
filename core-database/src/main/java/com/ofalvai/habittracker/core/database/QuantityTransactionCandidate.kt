@@ -70,9 +70,10 @@ internal class QuantityTransactionCandidate(
             row.completion_suppressed)
         val plan = prepareQuantityWrite(operation, active, entries, snapshot,
             if (receipt == null) null else operation)
-        if (plan.sequence != null) {
+        val sequence = plan.sequence
+        if (sequence != null) {
             storage.insertEntry(QuantityProgressEntryEntity(UUID.randomUUID().toString(), row.id,
-                plan.mutation.delta, plan.sequence, operation.recordedAt.toEpochMilli(), "MANUAL"))
+                plan.mutation.delta, sequence, operation.recordedAt.toEpochMilli(), "MANUAL"))
         }
         when (plan.mutation.projection) {
             QuantityProjectionChange.None -> Unit
