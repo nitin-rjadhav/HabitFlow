@@ -130,6 +130,52 @@ class QuantityTransactionCandidateTest {
         assertEquals(1L, count("Action WHERE habit_id=1"))
     }
 
+    @Test fun historicalGoalRemainsFrozenAfterNextDayTargetChange() = runTest {
+        coordinator.apply(operation("first"))
+        val tomorrow = day.date.plusDays(1)
+        val sql = db.openHelper.writableDatabase
+        sql.execSQL("INSERT INTO QuantityGoalHistory VALUES (1,'$tomorrow',150,30,'reps',0)")
+        val changedDay = day.copy(date = tomorrow, goal = QuantityGoal(150, 30, "reps"))
+        val next = operation("next").copy(day = changedDay, recordedAt = now.plusSeconds(86400))
+        assertEquals(30L, coordinator.apply(next).progress.total)
+        val historical = operation("past").copy(recordedAt = now.plusSeconds(86400))
+        assertEquals(50L, coordinator.apply(historical).progress.total)
+        val previous = requireNotNull(storage.findDay(1, date))
+        val current = requireNotNull(storage.findDay(1, tomorrow.toString()))
+        assertEquals(100L, previous.target)
+        assertEquals(25L, previous.increment)
+        assertEquals(150L, current.target)
+        assertEquals(30L, current.increment)
+        assertEquals(0L, count("Action WHERE habit_id=1"))
+    }
+
+    @Test fun futureDayAndArchivedHabitRejectWithoutCreatingRows() = runTest {
+        val tomorrow = day.date.plusDays(1)
+        val sql = db.openHelper.writableDatabase
+        sql.execSQL("INSERT INTO QuantityGoalHistory VALUES (1,'$tomorrow',100,25,'reps',0)")
+        rejects { coordinator.apply(operation("future").copy(day = day.copy(date = tomorrow))) }
+        assertNull(storage.findDay(1, tomorrow.toString()))
+        sql.execSQL("UPDATE Habit SET archived=1 WHERE id=1")
+        rejects { coordinator.apply(operation("archived")) }
+        assertNull(storage.findDay(1, date))
+        assertEquals(0L, count("QuantityDay"))
+        assertEquals(0L, count("QuantityOperationReceipt"))
+        assertEquals(0L, count("QuantityProgressEntry"))
+    }
+
+    @Test fun retryOfNoOpCompletionDoesNotConsumeSequenceOrCreateAction() = runTest {
+        coordinator.apply(operation("complete", ManualProgressCommand.Complete))
+        val noOp = operation("no-op", ManualProgressCommand.Complete)
+        assertEquals(0L, coordinator.apply(noOp).delta)
+        assertTrue(coordinator.apply(noOp).replay)
+        coordinator.apply(operation("extra"))
+        val row = requireNotNull(storage.findDay(1, date))
+        assertEquals(listOf(1L, 2L), storage.entries(row.id).map { it.sequence })
+        assertEquals(listOf(100L, 25L), storage.entries(row.id).map { it.delta })
+        assertEquals(3L, count("QuantityOperationReceipt"))
+        assertEquals(1L, count("Action WHERE habit_id=1"))
+    }
+
     private fun count(tableAndCondition: String): Long =
         db.openHelper.writableDatabase.query("SELECT COUNT(*) FROM $tableAndCondition").use {
             check(it.moveToFirst()); it.getLong(0)
