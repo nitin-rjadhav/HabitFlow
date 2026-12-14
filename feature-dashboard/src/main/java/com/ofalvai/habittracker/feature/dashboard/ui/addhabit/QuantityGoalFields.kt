@@ -80,7 +80,7 @@ private fun GoalField(
 
 @Preview
 @Composable
-private fun QuantityGoalFieldsPreview() {
+fun QuantityGoalFieldsPreview() {
     PreviewTheme {
         QuantityGoalFields(QuantityGoalDraft("100", "25", "reps"), {}, '.', false)
     }
